@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Treino — Bainbridge</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#14532d">
+<link rel="icon" href="icons/icon.svg">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#101410;color:#f2f2f2;padding-bottom:90px}
+  header{background:#14532d;padding:18px 16px 14px;position:sticky;top:0;z-index:10}
+  header h1{margin:0;font-size:22px}
+  header p{margin:4px 0 0;color:#bbf7d0;font-size:14px}
+  nav{display:flex;gap:8px;padding:12px 16px;flex-wrap:wrap}
+  nav button{flex:1;min-width:90px;border:0;border-radius:12px;padding:11px 6px;font-size:15px;font-weight:600;cursor:pointer;background:#1e2a20;color:#e7e7e7}
+  nav button.active{background:#22c55e;color:#052e16}
+  main{padding:0 16px}
+  .card{background:#1c241d;border:1px solid #2c3a2e;border-radius:16px;padding:16px;margin-bottom:14px}
+  .card h2{margin:0 0 8px;font-size:18px}
+  .card h3{margin:14px 0 6px;font-size:16px}
+  .card p{margin:6px 0;color:#d4d4d4;line-height:1.5;font-size:15px}
+  .warn{background:#3f1d1d;border:1px solid #7f1d1d}
+  .warn h2{color:#fca5a5}
+  .warn p{color:#fecaca}
+  .warn button{background:#dc2626;color:#fff;border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;margin-top:8px}
+  .small{font-size:13px;color:#a3a3a3}
+  .btn{display:block;width:100%;border:0;border-radius:12px;padding:14px;font-size:16px;font-weight:700;cursor:pointer;margin-top:10px}
+  .btn-green{background:#22c55e;color:#052e16}
+  .btn-dark{background:#2c3a2e;color:#fff}
+  .btn-red{background:#7f1d1d;color:#fff}
+  .tag{display:inline-block;background:#14532d;color:#bbf7d0;border-radius:20px;padding:4px 10px;font-size:12px;font-weight:700;margin-right:6px}
+  .ex{border-top:1px solid #2c3a2e;padding:14px 0}
+  .ex:first-of-type{border-top:0;padding-top:4px}
+  .ex-title{font-weight:700;font-size:16px}
+  .ex-meta{color:#a3a3a3;font-size:13px;margin:3px 0 10px}
+  .sets{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .setbtn{width:52px;height:52px;border-radius:12px;border:2px solid #3f4a40;background:#1c241d;color:#fff;font-size:16px;font-weight:700;cursor:pointer}
+  .setbtn.done{background:#22c55e;color:#052e16;border-color:#22c55e}
+  .winput{width:88px;padding:11px;border-radius:10px;border:1px solid #3f4a40;background:#101410;color:#fff;font-size:16px}
+  .rpe{padding:11px;border-radius:10px;border:1px solid #3f4a40;background:#101410;color:#fff;font-size:15px}
+  .howbtn{background:#2c3a2e;color:#bbf7d0;border:0;border-radius:10px;padding:9px 14px;font-weight:700;cursor:pointer;margin-top:10px;font-size:14px}
+  .howbox{background:#101410;border:1px solid #3f4a40;border-radius:12px;padding:12px 14px;margin-top:10px}
+  .howbox ol{margin:8px 0 10px;padding-left:20px;color:#d4d4d4;line-height:1.55;font-size:15px}
+  .howbox ol li{margin-bottom:6px}
+  .howbox a{color:#86efac;font-weight:700}
+  .timer{position:sticky;top:76px;z-index:9;background:#052e16;border:1px solid #22c55e;border-radius:14px;padding:12px;text-align:center;margin-bottom:14px}
+  .timer .t{font-size:34px;font-weight:800;letter-spacing:1px}
+  .timer button{border:0;border-radius:10px;padding:9px 14px;font-weight:700;cursor:pointer;margin:4px 3px;background:#22c55e;color:#052e16}
+  .timer button.ghost{background:#2c3a2e;color:#fff}
+  .timer.doneflash{background:#22c55e;color:#052e16}
+  .timer.doneflash .t{color:#052e16}
+  .bar{height:10px;background:#2c3a2e;border-radius:6px;overflow:hidden;margin:10px 0}
+  .bar i{display:block;height:100%;background:#22c55e;width:0%}
+  .hist-item{border-top:1px solid #2c3a2e;padding:12px 0}
+  .hist-item:first-child{border-top:0}
+  .hist-item b{font-size:15px}
+  .hist-item .del{float:right;background:none;border:0;color:#f87171;font-size:20px;cursor:pointer;line-height:1}
+  .unitrow{display:flex;gap:8px;margin-top:10px}
+  .unitrow button{flex:1;border:0;border-radius:10px;padding:11px;font-weight:700;cursor:pointer;background:#2c3a2e;color:#fff}
+  .unitrow button.active{background:#22c55e;color:#052e16}
+  .hidden{display:none}
+  .center{text-align:center}
+  .big-num{font-size:30px;font-weight:800}
+</style>
+</head>
+<body>
+<header>
+  <h1>🏋️ Treino — Bainbridge</h1>
+  <p id="headSub">Academia do condomínio • 3 dias por semana</p>
+</header>
+
+<nav>
+  <button id="nav-home" class="active" onclick="showView('home')">Início</button>
+  <button id="nav-plans" onclick="showView('plans')">Treinos</button>
+  <button id="nav-history" onclick="showView('history')">Histórico</button>
+  <button id="nav-progress" onclick="showView('progress')">Progresso</button>
+</nav>
+
+<main>
+  <!-- HOME -->
+  <section id="view-home">
+    <div id="warnCard" class="card warn">
+      <h2>⚠️ Antes de começar</h2>
+      <p>Só treine com a <b>liberação do seu médico</b>. Você teve um infarto e tem pressão alta — este app é um guia de bem-estar, <b>não</b> orientação médica.</p>
+      <p><b>Pare na hora e procure atendimento</b> se sentir dor ou pressão no peito, falta de ar fora do normal, tontura ou palpitações.</p>
+      <p>Regras de ouro: consiga conversar enquanto treina (teste da conversa), nunca prenda a respiração e pare 2 repetições antes de falhar.</p>
+      <button onclick="dismissWarn()">Entendi</button>
+    </div>
+    <p id="warnBack" class="small hidden" style="margin-bottom:14px"><a href="#" style="color:#86efac" onclick="showWarn();return false;">Ver avisos de segurança novamente</a></p>
+
+    <div class="card">
+      <h2 id="todayTitle">Hoje</h2>
+      <p id="todayText"></p>
+      <button id="todayBtn" class="btn btn-green" onclick="startToday()">Começar o treino de hoje</button>
+      <div id="todayRest" class="hidden">
+        <p>Hoje é dia de descanso. Se quiser, abra um treino na aba <b>Treinos</b>.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Dias por semana</h2>
+      <p class="small">Quantos dias você quer treinar? O app distribui os treinos na semana, com 1 dia de descanso entre eles sempre que possível.</p>
+      <div class="unitrow" id="daysRow">
+        <button onclick="setDays(3)">3 dias</button>
+        <button onclick="setDays(4)">4 dias</button>
+        <button onclick="setDays(5)">5 dias</button>
+        <button onclick="setDays(6)">6 dias</button>
+        <button onclick="setDays(7)">7 dias</button>
+      </div>
+      <p class="small" id="weekOverview"></p>
+    </div>
+
+    <div class="card">
+      <h2>Unidade de peso</h2>
+      <p class="small">Na academia dos EUA os halteres são em libras (lb).</p>
+      <div class="unitrow">
+        <button id="unitLb" onclick="setUnit('lb')">lb (libras)</button>
+        <button id="unitKg" onclick="setUnit('kg')">kg</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Progressão em 8 semanas</h2>
+      <p><b>Semanas 1–2:</b> aprenda o movimento, carga leve, 2 séries.</p>
+      <p><b>Semanas 3–4:</b> some 1 repetição por série quando terminar tudo com folga.</p>
+      <p><b>Semanas 5–6:</b> some uma 3ª série nos exercícios principais.</p>
+      <p><b>Semanas 7–8:</b> suba um pouco o peso (ex.: +2 lb no halter) se o teste da conversa continuar OK.</p>
+      <p class="small">O app guarda seu último peso de cada exercício na aba Progresso, para você saber por onde continuar.</p>
+      <p class="small">Aumentando os dias? Suba um degrau por vez (3, depois 4, depois 5) e converse com o médico antes de treinar 6 ou 7 dias por semana.</p>
+    </div>
+  </section>
+
+  <!-- PLANS -->
+  <section id="view-plans" class="hidden">
+    <div id="plansList"></div>
+  </section>
+
+  <!-- SESSION -->
+  <section id="view-session" class="hidden">
+    <div id="timerBox" class="timer">
+      <div class="small">Descanso entre séries</div>
+      <div class="t" id="timerDisplay">01:00</div>
+      <div>
+        <button class="ghost" onclick="setTimer(30)">30s</button>
+        <button class="ghost" onclick="setTimer(60)">60s</button>
+        <button class="ghost" onclick="setTimer(90)">90s</button>
+        <button id="timerStart" onclick="toggleTimer()">Iniciar</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 id="sessTitle"></h2>
+      <p id="sessFocus" class="small"></p>
+      <div class="bar"><i id="sessBar"></i></div>
+      <p class="small" id="sessCount"></p>
+      <div id="sessItems"></div>
+      <button class="btn btn-green" onclick="finishSession()">✅ Concluir treino</button>
+      <button class="btn btn-dark" onclick="showView('home')">Voltar sem salvar</button>
+    </div>
+  </section>
+
+  <!-- HISTORY -->
+  <section id="view-history" class="hidden">
+    <div class="card">
+      <h2>Histórico</h2>
+      <div id="histList"></div>
+      <p id="histEmpty" class="small">Nenhum treino registrado ainda. Conclua seu primeiro treino e ele aparece aqui.</p>
+    </div>
+  </section>
+
+  <!-- PROGRESS -->
+  <section id="view-progress" class="hidden">
+    <div class="card center">
+      <p class="small">Treinos concluídos</p>
+      <div class="big-num" id="progTotal">0</div>
+      <p class="small">nesta semana: <b id="progWeek" style="color:#fff">0</b></p>
+    </div>
+    <div class="card">
+      <h2>Último peso por exercício</h2>
+      <p class="small">Peso usado na última vez que você fez cada exercício.</p>
+      <div id="progList"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+const SESSIONS = {
+  A: {name:'Treino A', focus:'Pernas e glúteos', dur:'30–40 min', items:[
+    {name:'Caminhada na esteira', type:'cardio', detail:'Aquecimento • 5 min • ritmo leve'},
+    {name:'Agachamento goblet com halter', equip:'Halter', sets:2, reps:'8–10', video:'agachamento goblet com halter', steps:['Segure o halter junto ao peito com as duas mãos.','Pés na largura dos ombros, pontas levemente para fora.','Desça o quadril como se fosse sentar, peito aberto e joelhos na direção das pontas dos pés.','Suba empurrando o chão com os pés, sem travar os joelhos no fim.']},
+    {name:'Passada para trás com apoio', equip:'Peso do corpo ou halter leve', sets:2, reps:'6–8 / lado', video:'passada para trás com apoio', steps:['Segure-se em um apoio (banco ou máquina) com uma mão.','Dê um passo longo para trás.','Desça até os dois joelhos ficarem em cerca de 90°, tronco ereto.','Volte empurrando o pé da frente.']},
+    {name:'Ponte de glúteos com pausa de 3s', equip:'Peso do corpo', sets:2, reps:'10–12', video:'ponte de glúteos', steps:['Deitado de costas, joelhos dobrados e pés apoiados no chão.','Empurre os calcanhares e eleve o quadril até o corpo formar uma linha reta.','Segure 3 segundos apertando os glúteos.','Desça devagar.']},
+    {name:'Elevação de panturrilha com halteres', equip:'Halteres', sets:2, reps:'12–15', video:'elevação de panturrilha com halteres', steps:['Em pé, halteres ao lado do corpo.','Suba na ponta dos pés o mais alto que conseguir.','Segure 1 segundo em cima.','Desça devagar até o calcanhar quase tocar o chão.']},
+    {name:'Bird-dog', equip:'Peso do corpo', sets:2, reps:'6 / lado', video:'bird-dog exercício', steps:['De quatro, mãos abaixo dos ombros e joelhos abaixo do quadril.','Estenda o braço direito e a perna esquerda ao mesmo tempo, formando uma linha.','Segure 2 segundos sem girar o quadril.','Volte e troque o lado.']}
+  ]},
+  B: {name:'Treino B', focus:'Superiores', dur:'30–40 min', items:[
+    {name:'Bicicleta', type:'cardio', detail:'Aquecimento • 5 min • ritmo leve'},
+    {name:'Supino com halteres no banco', equip:'Halteres + banco ajustável', sets:2, reps:'8–10', video:'supino com halteres', steps:['Deitado no banco, halteres na altura do peito, palmas para a frente.','Empurre os halteres para cima até os braços esticarem, sem travar os cotovelos.','Desça devagar até sentir o peito alongar.']},
+    {name:'Remada unilateral com halter', equip:'Halter + banco', sets:2, reps:'8–10 / lado', video:'remada unilateral com halter', steps:['Apoie um joelho e uma mão no banco, costas retas.','Puxe o halter em direção ao quadril, cotovelo rente ao corpo.','Desça devagar até o braço esticar.']},
+    {name:'Desenvolvimento com halteres sentado', equip:'Halteres + banco', sets:2, reps:'8–10', video:'desenvolvimento com halteres sentado', steps:['Sentado no banco com as costas apoiadas, halteres na altura dos ombros.','Empurre para cima até os braços esticarem, sem arquear as costas.','Desça devagar.']},
+    {name:'Puxada no cabo', equip:'Máquina de cabos', sets:2, reps:'10–12', video:'puxada no cabo', steps:['Ajuste a polia na altura do peito.','Puxe o cabo em direção ao peito, cotovelos para trás e para baixo.','Aperte as costas no fim do movimento.','Volte devagar, sem deixar o peso bater.']},
+    {name:'Rosca com halteres', equip:'Halteres', sets:2, reps:'10–12', video:'rosca com halteres', steps:['Em pé, halteres ao lado do corpo, palmas para a frente.','Dobre os cotovelos levando os halteres aos ombros, sem balançar o corpo.','Desça devagar.']},
+    {name:'Prancha', equip:'Peso do corpo', sets:2, reps:'20–30 seg', video:'prancha abdominal', steps:['Apoie os antebraços e as pontas dos pés, corpo em linha reta da cabeça aos calcanhares.','Contraia o abdômen e os glúteos.','Respire normalmente, sem deixar o quadril cair ou subir.']}
+  ]},
+  C: {name:'Treino C', focus:'Corpo todo + cardio', dur:'30–40 min', items:[
+    {name:'Elíptico', type:'cardio', detail:'Aquecimento • 5 min • ritmo leve'},
+    {name:'Remada no TRX', equip:'TRX', sets:2, reps:'8–10', video:'remada no TRX', steps:['Segure as alças e incline o corpo para trás com os braços esticados.','Puxe o peito em direção às mãos, cotovelos para trás.','Quanto mais na horizontal, mais pesado fica.','Volte devagar.']},
+    {name:'Flexão inclinada (mãos no banco)', equip:'Banco', sets:2, reps:'8–10', video:'flexão inclinada', steps:['Mãos no banco, corpo reto da cabeça aos calcanhares.','Desça o peito em direção ao banco dobrando os cotovelos.','Empurre de volta sem deixar o quadril cair.']},
+    {name:'Elevação lateral com halteres', equip:'Halteres', sets:2, reps:'10–12', video:'elevação lateral com halteres', steps:['Em pé, halteres ao lado do corpo, cotovelos levemente dobrados.','Eleve os braços para os lados até a altura dos ombros.','Desça devagar, sem usar impulso do corpo.']},
+    {name:'Step-up no banco com apoio', equip:'Banco', sets:2, reps:'6–8 / lado', video:'step-up no banco', steps:['Segure-se em um apoio.','Suba no banco com um pé, empurrando o calcanhar.','Suba o outro pé e fique em pé no banco.','Desça devagar com o mesmo pé.']},
+    {name:'Abdominal supra', equip:'Peso do corpo', sets:2, reps:'10–12', video:'abdominal supra', steps:['Deitado, joelhos dobrados e pés apoiados.','Tire os ombros do chão contraindo o abdômen, sem puxar o pescoço com as mãos.','Desça devagar.']},
+    {name:'Caminhada na esteira', type:'cardio', detail:'Final • 10 min • ritmo leve'}
+  ]},
+  D: {name:'Treino D', focus:'Cardio + core', dur:'25–30 min', items:[
+    {name:'Bicicleta', type:'cardio', detail:'Aquecimento • 5 min • ritmo leve'},
+    {name:'Caminhada na esteira', type:'cardio', detail:'15 min • ritmo moderado'},
+    {name:'Abdominal supra', equip:'Peso do corpo', sets:2, reps:'12–15', video:'abdominal supra', steps:['Deitado, joelhos dobrados e pés apoiados.','Tire os ombros do chão contraindo o abdômen, sem puxar o pescoço com as mãos.','Desça devagar.']},
+    {name:'Elevação de pernas deitado', equip:'Peso do corpo', sets:2, reps:'10–12', video:'elevação de pernas deitado', steps:['Deitado de costas, mãos ao lado do corpo ou sob o quadril.','Eleve as pernas até cerca de 90° (joelhos dobrados, se for mais fácil).','Desça devagar sem deixar as costas arquear.']},
+    {name:'Prancha', equip:'Peso do corpo', sets:2, reps:'20–30 seg', video:'prancha abdominal', steps:['Apoie os antebraços e as pontas dos pés, corpo em linha reta da cabeça aos calcanhares.','Contraia o abdômen e os glúteos.','Respire normalmente, sem deixar o quadril cair ou subir.']}
+  ]}
+};
+const WEEKDAYS = ['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
+const WEEKDAYS_SHORT = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const SCHEDULES = {
+  3: {days:[1,3,5], sessions:['A','B','C']},
+  4: {days:[1,3,5,0], sessions:['A','B','C','D']},
+  5: {days:[1,2,4,5,0], sessions:['A','B','C','D','A']},
+  6: {days:[1,2,3,4,5,6], sessions:['A','B','C','D','A','B']},
+  7: {days:[1,2,3,4,5,6,0], sessions:['A','B','C','D','A','B','C']}
+};
+const KEY = 'treinoBainbridge_v1';
+let state = load();
+let workout = null;
+let openHow = {};
+let timerInt = null, timerLeft = 60, timerRunning = false;
+
+function load(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(raw){ const s = JSON.parse(raw); s.history = s.history || []; if(!s.daysPerWeek) s.daysPerWeek = 3; return s; }
+  }catch(e){}
+  return {unit:'lb', warnDismissed:false, history:[], daysPerWeek:3};
+}
+function save(){ localStorage.setItem(KEY, JSON.stringify(state)); }
+
+function showView(v){
+  ['home','plans','history','progress','session'].forEach(function(k){
+    document.getElementById('view-'+k).classList.toggle('hidden', k!==v);
+    const nav = document.getElementById('nav-'+k);
+    if(nav) nav.classList.toggle('active', k===v);
+  });
+  if(v==='home') renderHome();
+  if(v==='plans') renderPlans();
+  if(v==='history') renderHistory();
+  if(v==='progress') renderProgress();
+  window.scrollTo(0,0);
+}
+function showWarn(){ state.warnDismissed=false; save(); renderHome(); }
+function dismissWarn(){ state.warnDismissed=true; save(); renderHome(); }
+function setUnit(u){ state.unit=u; save(); renderHome(); }
+
+function todayKey(){
+  const sch = SCHEDULES[state.daysPerWeek] || SCHEDULES[3];
+  const d = new Date().getDay();
+  const i = sch.days.indexOf(d);
+  return i >= 0 ? sch.sessions[i] : null;
+}
+function weekText(){
+  const sch = SCHEDULES[state.daysPerWeek] || SCHEDULES[3];
+  return sch.days.map(function(d, i){ return WEEKDAYS_SHORT[d] + ' ' + sch.sessions[i]; }).join(' • ');
+}
+function setDays(n){ state.daysPerWeek = n; save(); renderHome(); }
+function renderPlans(){
+  const sch = SCHEDULES[state.daysPerWeek] || SCHEDULES[3];
+  const daysBy = {};
+  sch.days.forEach(function(d, i){
+    const k = sch.sessions[i];
+    (daysBy[k] = daysBy[k] || []).push(WEEKDAYS_SHORT[d]);
+  });
+  let html = '';
+  ['A','B','C','D'].forEach(function(k){
+    const s = SESSIONS[k];
+    const days = daysBy[k] ? daysBy[k].join(', ') : 'fora da sua semana atual';
+    html += '<div class="card"><h2>' + s.name + '</h2>';
+    html += '<p><span class="tag">' + s.focus + '</span> ' + s.items.length + ' exercícios • ' + s.dur + '</p>';
+    html += '<p class="small">Na sua semana: ' + days + '</p>';
+    html += '<button class="btn btn-green" onclick="openSession(\'' + k + '\')">Abrir ' + s.name + '</button></div>';
+  });
+  document.getElementById('plansList').innerHTML = html;
+}
+function fmtDate(iso){
+  const d = new Date(iso + 'T12:00:00');
+  return (d.getMonth()+1) + '/' + d.getDate() + '/' + d.getFullYear();
+}
+function renderHome(){
+  document.getElementById('warnCard').classList.toggle('hidden', state.warnDismissed);
+  document.getElementById('warnBack').classList.toggle('hidden', !state.warnDismissed);
+  document.getElementById('unitLb').classList.toggle('active', state.unit==='lb');
+  document.getElementById('unitKg').classList.toggle('active', state.unit==='kg');
+  document.getElementById('headSub').textContent = 'Academia do condomínio • ' + state.daysPerWeek + ' dias por semana';
+  const daysBtns = document.getElementById('daysRow').children;
+  for(let i=0;i<daysBtns.length;i++){
+    daysBtns[i].classList.toggle('active', parseInt(daysBtns[i].textContent, 10) === state.daysPerWeek);
+  }
+  document.getElementById('weekOverview').textContent = 'Sua semana: ' + weekText() + '.';
+  const k = todayKey();
+  const title = document.getElementById('todayTitle');
+  const text = document.getElementById('todayText');
+  const btn = document.getElementById('todayBtn');
+  const rest = document.getElementById('todayRest');
+  const wd = WEEKDAYS[new Date().getDay()];
+  if(k){
+    const s = SESSIONS[k];
+    title.textContent = 'Hoje • ' + s.name + ' (' + wd + ')';
+    text.innerHTML = '<span class="tag">' + s.focus + '</span> ' + s.items.length + ' exercícios • ' + s.dur + '.';
+    btn.classList.remove('hidden'); rest.classList.add('hidden');
+  } else {
+    title.textContent = 'Hoje é dia de descanso';
+    text.textContent = 'Sua semana: ' + weekText() + '. Descanse hoje — o descanso faz parte do treino.';
+    btn.classList.add('hidden'); rest.classList.remove('hidden');
+  }
+}
+function startToday(){
+  const k = todayKey();
+  if(k) openSession(k);
+}
+function openSession(k){
+  const s = SESSIONS[k];
+  workout = {key:k, items: s.items.map(function(it){
+    return {name:it.name, type:it.type||'strength', sets:it.sets||1, reps:it.reps||'', weight:'', rpe:'Certo', done:[]};
+  })};
+  openHow = {};
+  document.getElementById('sessTitle').textContent = s.name + ' • ' + s.focus;
+  document.getElementById('sessFocus').textContent = s.focus + ' — marque cada série conforme concluir. Peso em ' + state.unit + '.';
+  renderSession();
+  showView('session');
+  resetTimer();
+}
+function renderSession(){
+  const box = document.getElementById('sessItems');
+  let total = 0, done = 0;
+  workout.items.forEach(function(it){ total += it.sets; done += it.done.length; });
+  document.getElementById('sessBar').style.width = (total ? Math.round(done/total*100) : 0) + '%';
+  document.getElementById('sessCount').textContent = done + ' de ' + total + ' séries concluídas';
+  let html = '';
+  workout.items.forEach(function(it, idx){
+    html += '<div class="ex">';
+    html += '<div class="ex-title">' + it.name + '</div>';
+    if(it.type === 'cardio'){
+      const s = SESSIONS[workout.key].items[idx];
+      html += '<div class="ex-meta">' + s.detail + '</div>';
+      html += '<div class="sets"><button class="setbtn' + (it.done.length ? ' done' : '') + '" onclick="toggleCardio(' + idx + ')">' + (it.done.length ? '✓' : '○') + '</button><span class="small">Marcar como feito</span></div>';
+    } else {
+      const s = SESSIONS[workout.key].items[idx];
+      html += '<div class="ex-meta">' + s.equip + ' • ' + it.sets + ' séries de ' + it.reps + '</div>';
+      html += '<div class="sets">';
+      for(let i=0;i<it.sets;i++){
+        const on = it.done.indexOf(i) >= 0;
+        html += '<button class="setbtn' + (on ? ' done' : '') + '" onclick="toggleSet(' + idx + ',' + i + ')">' + (on ? '✓' : (i+1)) + '</button>';
+      }
+      html += '<input class="winput" type="number" min="0" step="1" placeholder="Peso (' + state.unit + ')" value="' + it.weight + '" oninput="setWeight(' + idx + ',this.value)">';
+      html += '<select class="rpe" onchange="setRpe(' + idx + ',this.value)">';
+      ['Fácil','Certo','Pesado'].forEach(function(r){
+        html += '<option' + (it.rpe===r ? ' selected' : '') + '>' + r + '</option>';
+      });
+      html += '</select></div>';
+      if(s.steps){
+        const open = openHow[idx] ? '' : ' hidden';
+        const q = encodeURIComponent(s.video + ' execução');
+        html += '<div><button class="howbtn" onclick="toggleHow(' + idx + ')">▶ Ver execução</button></div>';
+        html += '<div id="how-' + idx + '" class="howbox' + open + '"><b>Como executar</b><ol>';
+        s.steps.forEach(function(st){ html += '<li>' + st + '</li>'; });
+        html += '</ol><a href="https://www.youtube.com/results?search_query=' + q + '" target="_blank" rel="noopener">🎥 Assistir vídeo no YouTube</a></div>';
+      }
+    }
+    html += '</div>';
+  });
+  box.innerHTML = html;
+}
+function toggleSet(idx, i){
+  const it = workout.items[idx];
+  const pos = it.done.indexOf(i);
+  if(pos >= 0) it.done.splice(pos,1); else it.done.push(i);
+  renderSession();
+}
+function toggleHow(idx){ openHow[idx] = !openHow[idx]; renderSession(); }
+function toggleCardio(idx){
+  const it = workout.items[idx];
+  it.done = it.done.length ? [] : [0];
+  renderSession();
+}
+function setWeight(idx, v){ workout.items[idx].weight = v; }
+function setRpe(idx, v){ workout.items[idx].rpe = v; }
+function finishSession(){
+  const today = new Date();
+  const iso = today.getFullYear() + '-' + String(today.getMonth()+1).padStart(2,'0') + '-' + String(today.getDate()).padStart(2,'0');
+  const rec = {date: iso, session: workout.key, unit: state.unit, items: workout.items.map(function(it){
+    return {name:it.name, type:it.type, weight:it.weight, setsDone:it.done.length, setsTotal:it.sets, reps:it.reps, rpe:it.rpe};
+  })};
+  state.history.unshift(rec);
+  save();
+  workout = null;
+  alert('Treino concluído! Registrado no histórico. 👏');
+  showView('history');
+}
+function renderHistory(){
+  const list = document.getElementById('histList');
+  const empty = document.getElementById('histEmpty');
+  if(!state.history.length){ list.innerHTML=''; empty.classList.remove('hidden'); return; }
+  empty.classList.add('hidden');
+  let html = '';
+  state.history.forEach(function(rec, ri){
+    const s = SESSIONS[rec.session];
+    let done = 0, total = 0;
+    rec.items.forEach(function(it){ done += it.setsDone; total += it.setsTotal; });
+    html += '<div class="hist-item"><button class="del" onclick="delHist(' + ri + ')">×</button>';
+    html += '<b>' + (s ? s.name : 'Treino') + '</b> <span class="small">• ' + fmtDate(rec.date) + ' • ' + done + '/' + total + ' séries</span>';
+    rec.items.forEach(function(it){
+      if(it.type === 'cardio'){
+        html += '<div class="small">' + it.name + (it.setsDone ? ' ✓' : ' —') + '</div>';
+      } else {
+        html += '<div class="small">' + it.name + ': ' + it.setsDone + '/' + it.setsTotal + ' séries' + (it.weight ? ' • ' + it.weight + ' ' + rec.unit : '') + ' • ' + it.rpe + '</div>';
+      }
+    });
+    html += '</div>';
+  });
+  list.innerHTML = html;
+}
+function delHist(ri){
+  if(confirm('Apagar este treino do histórico?')){ state.history.splice(ri,1); save(); renderHistory(); }
+}
+function renderProgress(){
+  document.getElementById('progTotal').textContent = state.history.length;
+  const now = new Date(); now.setHours(0,0,0,0);
+  const dow = now.getDay();
+  const monday = new Date(now); monday.setDate(now.getDate() - ((dow+6)%7));
+  let week = 0;
+  state.history.forEach(function(rec){
+    const d = new Date(rec.date + 'T12:00:00');
+    if(d >= monday) week++;
+  });
+  document.getElementById('progWeek').textContent = week;
+  const last = {};
+  state.history.forEach(function(rec){
+    rec.items.forEach(function(it){
+      if(it.type !== 'cardio' && it.weight && !(it.name in last)){
+        last[it.name] = it.weight + ' ' + rec.unit + ' • ' + fmtDate(rec.date);
+      }
+    });
+  });
+  const box = document.getElementById('progList');
+  const names = Object.keys(last);
+  if(!names.length){ box.innerHTML = '<p class="small">Ainda sem pesos registrados. Ao concluir um treino com peso, ele aparece aqui.</p>'; return; }
+  let html = '';
+  names.forEach(function(n){ html += '<p><b>' + n + '</b><br><span class="small">' + last[n] + '</span></p>'; });
+  box.innerHTML = html;
+}
+function fmtClock(sec){
+  const m = Math.floor(sec/60), s = sec%60;
+  return String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+}
+function setTimer(sec){
+  stopTimer();
+  timerLeft = sec;
+  document.getElementById('timerDisplay').textContent = fmtClock(timerLeft);
+  document.getElementById('timerBox').classList.remove('doneflash');
+  document.getElementById('timerStart').textContent = 'Iniciar';
+}
+function resetTimer(){ setTimer(60); }
+function toggleTimer(){
+  if(timerRunning){ stopTimer(); document.getElementById('timerStart').textContent = 'Continuar'; return; }
+  timerRunning = true;
+  document.getElementById('timerStart').textContent = 'Pausar';
+  document.getElementById('timerBox').classList.remove('doneflash');
+  timerInt = setInterval(function(){
+    timerLeft--;
+    document.getElementById('timerDisplay').textContent = fmtClock(Math.max(timerLeft,0));
+    if(timerLeft <= 0){
+      stopTimer();
+      document.getElementById('timerDisplay').textContent = 'Vai!';
+      document.getElementById('timerBox').classList.add('doneflash');
+      document.getElementById('timerStart').textContent = 'Iniciar';
+    }
+  }, 1000);
+}
+function stopTimer(){ if(timerInt) clearInterval(timerInt); timerInt = null; timerRunning = false; }
+
+renderHome();
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js'); }
+</script>
+</body>
+</html>
